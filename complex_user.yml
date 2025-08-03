@@ -1,0 +1,17 @@
+---
+ - name: complex user creation play
+   hosts: all
+   become: true
+   vars_files:
+    - user_list.yml
+   tasks:
+      - name: complext user creation
+        vars:
+          password: "{{lookup('ansible.builtin.password', 'password-' + item.name + ' chars=digits length=6')}}"
+        ansible.builtin.user:
+          name: "{{item.name}}"
+          uid: "{{item.id}}"
+          comment: "{{item.first | capitalize}} {{item.middle | capitalize}} {{item.last | capitalize}}"
+          state: present
+          password: "{{password | password_hash('sha256')}}"
+        loop: "{{users}}"
